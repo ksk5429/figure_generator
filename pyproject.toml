@@ -39,7 +39,6 @@ dependencies = [
 [project.optional-dependencies]
 shm = ["obspy>=1.4"]
 mesh = ["pyvista>=0.42"]
-latex = ["tikzplotlib>=0.10"]
 agents = [
     "anthropic>=0.39",
 ]
