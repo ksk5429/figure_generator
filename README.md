@@ -22,9 +22,9 @@ Every figure is:
 
 | | |
 |---|---|
-| Stage | Working engine with 37 figures for the papers J2, J3 and J5 and one demo figure; the last ones were added on 20 Apr 2026 |
-| Works today | 32 of the 38 figures rebuild from their scripts; 31 are pixel-identical to the committed PNG (`example_scour` still has the old 600 DPI). 43 tests pass, 1 is skipped |
-| Not yet | The six TikZ and Mermaid figures were not rebuilt: they need LaTeX or Node. The calls to Claude were tested with a stand-in only. The tests compare no images, because the reference images are out of date |
+| Stage | Working engine with 37 figures for the papers J2, J3 and J5 and one demo figure; the last ones were added on 20 Apr 2026. This is version 1; newer papers use a second version that is not public yet |
+| Works today | 32 of the 38 figures rebuild from their scripts; 31 are pixel-identical to the committed PNG (`example_scour` still has the old 600 DPI). 46 tests pass, 1 is skipped |
+| Not yet | The six TikZ and Mermaid figures were not rebuilt: they need LaTeX or Node. The calls to Claude were tested with a stand-in only. The tests compare no images, because the reference images are out of date. `pyproject.toml` names the MIT licence, but a LICENSE file is missing |
 | Published | The [gallery site](https://ksk5429.github.io/figure_generator/) is from 19 Apr 2026 and shows 4 of the 38 figures |
 | Last checked | 25 Dec 2026, by an AI agent (tests, rebuild and gallery build on Windows, Python 3.12, matplotlib 3.10.9); no person has checked this |
 
@@ -170,6 +170,8 @@ figure_generator/
 | `marine_structures` | Marine Structures | 3.54" (90 mm) | Elsevier, 10 MB cap |
 | `thesis` | KSK dissertation | 5.91" (150 mm) double | |
 | `poster` | Conference poster | 7.0" | A0 portrait |
+| `acta_geotechnica` | Acta Geotechnica | 3.31" (84 mm) | Springer, double 174 mm |
+| `canadian_geo` | Canadian Geotechnical Journal | 3.48" (88.4 mm) | CSP, double 182 mm, lines ≥ 0.35 pt |
 
 Each journal ships with a YAML in `configs/journals/` and an mplstyle
 in `styles/`. Reader-first font floors apply to all.
@@ -219,6 +221,10 @@ Added after that sweep:
 
 - **J5** — 3 figures (`j5-capacity-cdf`, `j5-capacity-degradation`,
   `j5-lhs-scatter`).
+
+J2 is published as [Ocean Engineering 362 (2026) 126270](https://doi.org/10.1016/j.oceaneng.2026.126270)
+and J3 as [Ocean Engineering 362 (2026) 126440](https://doi.org/10.1016/j.oceaneng.2026.126440).
+The figures here are working versions of April 2026, not the printed ones.
 
 See [papers/J2/](papers/J2/), [papers/J3/](papers/J3/) and
 [papers/J5/](papers/J5/) for the per-paper methodology claim ledgers.

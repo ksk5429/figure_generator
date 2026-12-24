@@ -1,6 +1,9 @@
 # papers/J2 — Ocean Engineering OE-D-26-00984 R2
 
-**Status:** Under revision, Round 2 (R2 due 2026-04-29).
+**Status:** Published as "Scour-induced natural frequency degradation of offshore wind
+turbines with tripod bucket foundations using a 3D FE-calibrated Winkler model",
+Ocean Engineering 362 (2026) 126270, https://doi.org/10.1016/j.oceaneng.2026.126270.
+The figures in this repository are working versions of April 2026, not the printed ones.
 **Title (working):** VH capacity of suction buckets in sand — 120,000× speed-up via response-surface / Modal-load-sharing.
 
 This folder holds the **Tier-2** figure assets (parquet + schema + claim

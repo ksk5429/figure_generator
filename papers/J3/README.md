@@ -1,7 +1,10 @@
 # J3 — paper context
 
 **Journal:** Ocean Engineering
-**Status (2026-04-17):** R1 submitted
+**Status:** Published as "Centrifuge assessment of saturation and backfill effects on
+scour-induced response of offshore wind turbine with tripod suction bucket foundations",
+Ocean Engineering 362 (2026) 126440, https://doi.org/10.1016/j.oceaneng.2026.126440.
+The figures in this repository are working versions of April 2026, not the printed ones.
 **Manuscript word count:** ~13,479
 **Figures:** 16 inline figure references in the manuscript (multiple PNG
 variants on disk — consolidate via MANIFEST.yml)
