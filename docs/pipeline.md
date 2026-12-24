@@ -4,7 +4,7 @@
 
 1. **The direct builder** (`make figure FIG=<id>`) — you write the plot
    script, figgen enforces style + reproducibility + Tier-2 data contract.
-2. **The agentic pipeline** (`make pipeline FIG=<id> ASK="..."`) — a five-agent
+2. **The agentic pipeline** (`make pipeline FIG=<id> ASK="..."`) — a six-agent
    evaluator-optimizer loop drives the figure from a natural-language ask to an
    approved PDF/SVG/PNG, with automatic compile-fail retries and journal-
    compliance linting.
@@ -55,15 +55,15 @@ session discipline.
             │
             ▼
   ┌───────────────────┐
-  │  Critic (opus)    │  10-axis rubric + B&W legibility (ΔL ≥ 15) +
+  │  Critic (opus)    │  10-axis rubric + B&W legibility (ΔL ≥ 17) +
   │                   │  deuteranope/protanope CVD simulation +
-  │                   │  optional vision. APPROVED iff >=26/30 AND no
-  │                   │  "high" issues.
+  │                   │  optional vision. APPROVED iff >=25/30 (28/30
+  │                   │  with vision) AND no "high" issues.
   └───────────────────┘
             │
             ▼
   ┌───────────────────┐
-  │ Journal-Compliance│  pdffonts, strokes ≥ 0.25 pt, identify, ASCE
+  │ Journal-Compliance│  pdffonts, strokes ≥ 0.30 pt, identify, ASCE
   │     (sonnet)      │  whitelist, Elsevier 10 MB, grayscale, labels
   └───────────────────┘
             │
@@ -104,7 +104,7 @@ print(report.approved, report.iterations)
 
 ## Claude-Code subagents
 
-The `.claude/agents/figgen-*.md` files define nine Claude-Code subagents that
+The `.claude/agents/figgen-*.md` files define ten Claude-Code subagents that
 delegate into the same Python classes. When invoked from a Claude-Code session
 (`/figgen-new FIG=...`), they produce structured progress updates the main
 agent composes.

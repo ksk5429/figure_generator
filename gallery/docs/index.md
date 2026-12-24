@@ -8,7 +8,7 @@ hide:
 Publication-grade figures for offshore, geotechnical, and structural engineering
 research. Every figure in this site has:
 
-- PNG (600 dpi) for MS Word previews
+- PNG (650 dpi; two older figures 600 dpi) for MS Word previews
 - SVG (`svg.fonttype: none`, text-as-text) for final annotation in Inkscape
 - PDF (TrueType embedded) for LaTeX inclusion
 
