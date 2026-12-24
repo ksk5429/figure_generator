@@ -1,0 +1,18 @@
+# Canadian Geotechnical Journal (Canadian Science Publishing).
+# Column: 88.4 mm single / 182 mm double. Min stroke 0.35 pt, fonts >= 7 pt.
+# Editable text. Inherits base.mplstyle.
+
+figure.figsize: 3.48, 2.51
+font.family: sans-serif
+font.sans-serif: Arial, Helvetica, DejaVu Sans
+font.size: 8
+axes.titlesize: 8
+axes.labelsize: 8
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+lines.linewidth: 1.0
+lines.markersize: 4
+svg.fonttype: none
+pdf.fonttype: 42
+ps.fonttype: 42

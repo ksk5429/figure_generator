@@ -18,11 +18,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import matplotlib as mpl
 import numpy as np
 import pandas as pd
 import pytest
 
-from figgen import utils, validate
+from figgen import CONFIGS_DIR, utils, validate
 from figgen.domain import frf, scour
 
 
@@ -38,6 +39,19 @@ def test_load_journal_all_exist():
         spec = utils.load_journal(journal)
         assert spec.widths_in
         assert spec.formats
+
+
+def test_every_journal_applies_its_style():
+    with mpl.rc_context():
+        for path in sorted((CONFIGS_DIR / "journals").glob("*.yaml")):
+            spec = utils.load_style(path.stem)
+            assert spec.width() > 0
+            assert mpl.rcParams["svg.fonttype"] == "none", path.stem
+
+
+def test_column_widths_of_the_journals_added_last():
+    assert utils.load_journal("acta_geotechnica").width() == pytest.approx(84 / 25.4, abs=0.001)
+    assert utils.load_journal("canadian_geo").width() == pytest.approx(88.4 / 25.4, abs=0.001)
 
 
 def test_validation_catches_missing_column(synthetic_scour_df):

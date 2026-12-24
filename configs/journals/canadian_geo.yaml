@@ -1,0 +1,36 @@
+# Canadian Geotechnical Journal (Canadian Science Publishing).
+# Source: CSP "How to prepare figures", production specifications
+# (https://cdnsciencepub.com/authors-and-reviewers/preparing-figures):
+# 1-column 8.84 cm, 2-column 18.2 cm, max. height 23.7 cm; fonts >= 7 pt;
+# line weights >= 0.35 pt. Checked on 25 Dec 2026 against an archived copy
+# (the live page refused the request); confirm at submission. The
+# editable-text rule is figure_generator's own (no text-to-outline).
+name: CanadianGeotechnicalJournal
+mplstyle: styles/canadian_geo.mplstyle
+widths_mm:
+  single: 88.4
+  double: 182
+  max_height: 237
+widths_in:
+  single: 3.480       # 88.4 mm
+  double: 7.165       # 182 mm
+default_width: single
+aspect_default: 0.72
+font_family: Arial
+font_size: 8          # CSP minimum 7 pt
+tick_font_size: 8
+line_width: 1.0
+min_stroke_pt: 0.35   # CSP: minimum 0.35 pt, no hairlines
+dpi:
+  raster: 650         # this engine's own floor; CSP asks for 300–600
+formats: [eps, tiff, pdf]  # CSP preferred production formats
+editable_text: true   # hard fail if SVG/PDF text is outlined
+titles_in_artwork: false
+palette:
+  continuous: cmocean.deep
+  categorical: palettable.colorbrewer.qualitative.Dark2_8
+notes: |
+  Text must stay editable (svg.fonttype none; no text-to-outline).
+  Embed all fonts. Captions in the manuscript. Panel letters inside artwork.
+  Figures must stay legible in grayscale (symbols, dashes, fill patterns).
+  Do not mix these widths with Springer 84/174 or Elsevier 90/190.

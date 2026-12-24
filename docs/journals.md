@@ -11,7 +11,7 @@ Canadian Science Publishing, ICE / Emerald Geotechnique (2025–2026).
 | 4 | Marine Structures (Elsevier) | 300 | 1000 | same | RGB | 90 / 140 / 190 | 0.25 pt | same |
 | 5 | JGGE (ASCE) | 300 | ≥300 raster | **BMP / EPS / PDF / PS / TIF only** | **B&W legible; no color-only encoding** | 3.5 / 7.0 in | — | Arial / Times / Courier / Aptos / Symbol, 6-8 pt |
 | 6 | Computers and Geotechnics | 300 | 1000 | same | RGB | 90 / 140 / 190 | 0.25 pt | same |
-| 7 | Canadian Geotechnical Journal | ≥300 | ≥600 (1000 B&W) | **EPS / PDF / AI**; TIFF | CMYK / RGB; CVD-safe | 85 / 174 | — | Embed; text stays editable |
+| 7 | Canadian Geotechnical Journal | 300–600 | 600 | **EPS / PDF / AI**; TIFF | CMYK / RGB; CVD-safe | 88.4 / 182 (max height 237) | 0.35 pt | Embed, ≥ 7 pt; text stays editable |
 | 8 | Applied Ocean Research | 300 | 1000 | same | RGB | 90 / 140 / 190 | 0.25 pt | same |
 | 9 | Soil Dynamics & EQ Eng. | 300 | 1000 | same | RGB | 90 / 140 / 190 | 0.25 pt | same |
 

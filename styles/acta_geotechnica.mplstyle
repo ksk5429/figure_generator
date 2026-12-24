@@ -1,0 +1,18 @@
+# Acta Geotechnica (Springer Nature, large-sized journal).
+# Column: 84 mm single / 174 mm double. Lettering: Helvetica or Arial, 8–12 pt.
+# Inherits base.mplstyle. Do not use Elsevier 90/140/190 mm.
+
+figure.figsize: 3.31, 2.38
+font.family: sans-serif
+font.sans-serif: Arial, Helvetica, DejaVu Sans
+font.size: 8
+axes.titlesize: 8
+axes.labelsize: 8
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+lines.linewidth: 1.0
+lines.markersize: 4
+svg.fonttype: none
+pdf.fonttype: 42
+ps.fonttype: 42

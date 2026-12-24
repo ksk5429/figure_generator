@@ -1,0 +1,40 @@
+# Acta Geotechnica (Springer Nature).
+# Source: Springer artwork guidelines on the Acta Geotechnica submission
+# page (https://link.springer.com/journal/11440/submission-guidelines),
+# "large-sized journal" rules. Checked on 25 Dec 2026 against an archived
+# copy (the live page did not answer); confirm at submission.
+name: ActaGeotechnica
+mplstyle: styles/acta_geotechnica.mplstyle
+widths_mm:
+  single: 84          # one column
+  one_half: 129       # intermediate width; not listed on the journal page
+  double: 174         # full text width
+  max_height: 234
+widths_in:
+  single: 3.307       # 84 mm
+  one_half: 5.079     # 129 mm
+  double: 6.850       # 174 mm
+default_width: single
+aspect_default: 0.72
+font_family: Arial    # Helvetica or Arial; sans-serif lettering
+font_size: 8          # 2–3 mm at print size (8–12 pt)
+tick_font_size: 8
+line_width: 1.0
+min_stroke_pt: 0.3    # all lines at least 0.1 mm (0.3 pt)
+dpi:
+  raster: 650
+  halftone_min: 300
+  combination_min: 600
+  line_art_min: 1200  # line drawings in bitmap format
+formats: [eps, tiff]  # preferred: EPS for vector graphics, TIFF for halftones
+editable_text: true
+titles_in_artwork: false
+palette:
+  continuous: cmocean.deep
+  categorical: palettable.colorbrewer.qualitative.Dark2_8
+notes: |
+  Do not copy Elsevier Ocean Engineering widths (90 / 140 / 190 mm).
+  Vector graphics must have their fonts embedded.
+  Captions live in the manuscript, not the figure file.
+  Figure parts: lowercase (a), (b), (c) inside the artwork.
+  No titles or captions inside illustrations.
