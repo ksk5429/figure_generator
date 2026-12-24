@@ -1,7 +1,9 @@
 # figure_generator — DAG build system
 #
 # Conventions:
-#   Each figure lives in figures/<id>/ and is built by running figures/<id>/<id>.py.
+#   Each figure lives in figures/<id>/ (a folder with a config.yaml) and is built by
+#   running figures/<id>/<id>.py. TikZ (.tex) and Mermaid (.mmd) figures have no .py;
+#   they are compiled through scripts/run_pipeline.py and need LaTeX or Node.
 #   Sources: the .py script + config.yaml + any referenced files under data/.
 #   Outputs: <id>.png, <id>.svg, <id>.pdf.
 
@@ -13,15 +15,13 @@ MKDOCS_CFG  := $(GALLERY_DIR)/mkdocs.yml
 SITE_DIR    := $(GALLERY_DIR)/site
 TEMPLATE    := scripts/_template_figure.py
 
-FIG_IDS     := $(notdir $(patsubst %/,%,$(wildcard $(FIG_DIR)/*/)))
-
 .PHONY: help setup figure figures figures-for gallery gallery-pages serve test clean metadata lint format new-figure publish publish-dry publish-paper publish-paper-dry witness witness-all refresh-all pipeline pipeline-ci pipeline-stage critic compliance validate-pdf iter-gallery watch refine freeze thaw
 
 help:
 	@echo "figure_generator targets:"
 	@echo "  make setup              Install package in editable mode"
 	@echo "  make figure FIG=<id>    Build a single figure"
-	@echo "  make figures            Build all figures"
+	@echo "  make figures            Build all matplotlib figures (names the TikZ/Mermaid ones)"
 	@echo "  make figures-for PAPER=<code>  Rebuild every figure tagged paper: <code>"
 	@echo "  make gallery            Regenerate docs pages + build MkDocs Material site"
 	@echo "  make gallery-pages      Regenerate docs pages only (no mkdocs build)"
@@ -33,13 +33,13 @@ help:
 	@echo "  make refresh-all                     Republish every registered paper"
 	@echo "  make witness PAPER=<code>           Evaluate claim witnesses for a paper"
 	@echo "  make witness-all                     Evaluate claim witnesses for every paper"
-	@echo "  make test               Run pytest (+ pytest-mpl)"
+	@echo "  make test               Run pytest (draws the test plots, compares no images)"
 	@echo "  make metadata FIG=<id>  Print embedded metadata from outputs"
 	@echo "  make new-figure FIG=<id>  Scaffold a new figure folder from template"
 	@echo "  make clean              Remove generated figure outputs and site/"
 	@echo "  make lint               Run ruff"
 	@echo "  make format             Run ruff format"
-	@echo "  make pipeline FIG=<id> [ASK=\"...\"]   Run the full 5-agent pipeline (LLM+vision)"
+	@echo "  make pipeline FIG=<id> [ASK=\"...\"]   Run the full 6-agent pipeline (LLM+vision)"
 	@echo "  make pipeline-ci FIG=<id>             Deterministic, offline run (no LLM, no vision)"
 	@echo "  make pipeline-stage FIG=<id> STAGE=<plan|geotech|compile|witness|critic|compliance>"
 	@echo "  make critic FIG=<id>                  Run the critic alone"
@@ -63,28 +63,20 @@ ifndef FIG
 	$(error FIG is not set. Usage: make figure FIG=<figure_id>)
 endif
 	@test -d $(FIG_DIR)/$(FIG) || (echo "No such figure folder: $(FIG_DIR)/$(FIG)" && exit 1)
-	$(PY) $(FIG_DIR)/$(FIG)/$(FIG).py
+	@if [ -f $(FIG_DIR)/$(FIG)/$(FIG).py ]; then \
+	    $(PY) $(FIG_DIR)/$(FIG)/$(FIG).py; \
+	else \
+	    $(PY) scripts/run_pipeline.py --figure $(FIG) --stage compile; \
+	fi
 
 figures:
-	@for id in $(FIG_IDS); do \
-	    echo ">> building $$id"; \
-	    $(PY) $(FIG_DIR)/$$id/$$id.py || { echo "FAILED: $$id"; exit 1; }; \
-	done
+	$(PY) scripts/build_figures.py
 
 figures-for:
 ifndef PAPER
 	$(error PAPER is not set. Usage: make figures-for PAPER=<code>)
 endif
-	@$(PY) -c "import sys, yaml; \
-from pathlib import Path; \
-ids = [d.name for d in Path('$(FIG_DIR)').iterdir() if d.is_dir() and not d.name.startswith('.') \
-       and (d / 'config.yaml').exists() \
-       and (yaml.safe_load((d / 'config.yaml').read_text(encoding='utf-8')) or {}).get('paper') == '$(PAPER)']; \
-print('\n'.join(ids))" | while read id; do \
-	    [ -z "$$id" ] && continue; \
-	    echo ">> building $$id"; \
-	    $(PY) $(FIG_DIR)/$$id/$$id.py || { echo "FAILED: $$id"; exit 1; }; \
-	done
+	$(PY) scripts/build_figures.py --paper $(PAPER)
 
 gallery-pages:
 	$(PY) $(GALLERY_DIR)/build_gallery.py
