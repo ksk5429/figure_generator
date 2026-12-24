@@ -172,7 +172,6 @@ class PlannerAgent:
                         f"existing config.yaml:\n{config_yaml}\n\n"
                         f"user_ask:\n{user_ask}"
                     ),
-                    temperature=0.2,
                 )
                 data = yaml.safe_load(llm_yaml) or {}
                 # Merge onto baseline; only overwrite keys the LLM actually set.

@@ -65,9 +65,12 @@ class ClaudeClient:
         *,
         images: list[tuple[bytes, str]] | None = None,
         max_tokens: int | None = None,
-        temperature: float = 0.2,
     ) -> str:
-        """Send a single-turn message. ``images`` is ``[(bytes, media_type)]``."""
+        """Send a single-turn message. ``images`` is ``[(bytes, media_type)]``.
+
+        No sampling parameters: Claude Opus 4.7 and later reject ``temperature``
+        with a 400 error, and version 1 of the SDK removed the argument.
+        """
         import base64
 
         content: list[dict[str, Any]] = []
@@ -85,7 +88,6 @@ class ClaudeClient:
         msg = self._client.messages.create(
             model=self.model,
             max_tokens=max_tokens or self.max_tokens,
-            temperature=temperature,
             system=system,
             messages=[{"role": "user", "content": content}],
         )
