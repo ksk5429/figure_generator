@@ -116,7 +116,7 @@ def refine(figure_id: str, *, model: str | None = None) -> RefineResult:
             f"{original.name} and save the annotated copy as _markup.png."
         )
 
-    client = ClaudeClient(model=model or model_for("opus"), max_tokens=2048)
+    client = ClaudeClient(model=model or model_for("opus"), max_tokens=8192)
     user = (
         f"FIGURE ID: {figure_id}\n\n"
         "Image 1 (above) is the ORIGINAL figure.\n"
@@ -128,7 +128,7 @@ def refine(figure_id: str, *, model: str | None = None) -> RefineResult:
         system=_SYSTEM_PROMPT,
         user=user,
         images=[_read_image(original), _read_image(markup)],
-        max_tokens=2048,
+        max_tokens=8192,
     )
 
     parsed = _extract_yaml(raw)
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"LLM unavailable: {exc}", file=sys.stderr)
         print("Configure ANTHROPIC_API_KEY to use /refine.", file=sys.stderr)
         return 2
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     _print_summary(result)

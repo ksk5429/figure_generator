@@ -21,11 +21,16 @@ class FakeMessages:
     def __init__(self) -> None:
         self.sent: list[dict] = []
         self.reply = ""
+        self.stop_reason = "end_turn"
 
     def create(self, *, model, max_tokens, system, messages):
         self.sent.append({"model": model, "max_tokens": max_tokens,
                           "system": system, "messages": messages})
-        return SimpleNamespace(content=[SimpleNamespace(type="text", text=self.reply)])
+        # Current models think first, so the text is not the first block.
+        content = [SimpleNamespace(type="thinking", thinking="")]
+        if self.reply:
+            content.append(SimpleNamespace(type="text", text=self.reply))
+        return SimpleNamespace(content=content, stop_reason=self.stop_reason)
 
 
 @pytest.fixture
@@ -47,6 +52,16 @@ def test_vision_review_sends_image_and_prompt(claude, tmp_path):
     image, prompt = claude.sent[0]["messages"][0]["content"]
     assert image["source"]["media_type"] == "image/png"
     assert prompt == {"type": "text", "text": "Check the axes."}
+
+
+def test_an_answer_without_text_is_an_error(claude, tmp_path):
+    """Thinking counts toward max_tokens: a short limit can end before any text."""
+    png = tmp_path / "figure.png"
+    png.write_bytes(b"not a real image")
+    claude.stop_reason = "max_tokens"
+
+    with pytest.raises(RuntimeError, match="no text .*max_tokens"):
+        vision_review(png, "Check the axes.")
 
 
 def test_planner_uses_the_answer_of_the_model(claude, monkeypatch, tmp_path):

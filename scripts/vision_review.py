@@ -18,8 +18,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Vision review fallback for figure critic.")
     ap.add_argument("image", type=Path, help="Path to the image file (PNG).")
     ap.add_argument("prompt", type=Path, help="Path to the prompt file (text).")
-    ap.add_argument("--model", default=None, help="Override model id (default claude-opus-4-7).")
-    ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--model", default=None, help="Override model id (default claude-opus-5-6).")
+    ap.add_argument("--max-tokens", type=int, default=4096)
     args = ap.parse_args()
 
     if not args.image.exists():

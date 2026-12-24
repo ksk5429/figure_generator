@@ -3,7 +3,7 @@
 When Claude Code's ``Read(image.png)`` tool misbehaves (known-flaky in 2026
 per PaperVizAgent.md §3.6), the orchestrator can shell out to this helper
 via ``scripts/vision_review.py``. It reads the bytes directly and calls
-Claude Opus 4.7 with a base64-encoded image block.
+the Opus-tier Claude model with a base64-encoded image block.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def vision_review(
     *,
     system: str | None = None,
     model: str | None = None,
-    max_tokens: int = 1024,
+    max_tokens: int = 4096,
 ) -> str:
     """Return the model's textual critique of an image.
 

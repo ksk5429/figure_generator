@@ -189,7 +189,7 @@ Anthropic: `https://code.claude.com/docs/en/best-practices`. HumanLayer's analys
 
 Live under `.claude/agents/<name>.md`. Each gets a fresh context window; only its **final message** returns to the parent (pass file paths, not prose). The `Task`/`Agent` tool launches them; parallel execution up to ~10 concurrent *only if you explicitly ask* ("use 4 parallel subagents"). Subagents cannot spawn subagents. `Ctrl+B` backgrounds; `/tasks` tracks.
 
-**Model routing via frontmatter:** `model: sonnet` for workers, `model: opus` for orchestrator/critic. Or set `CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-4-5`.
+**Model routing via frontmatter:** `model: sonnet` for workers, `model: opus` for orchestrator/critic. Or set `CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-5-6`.
 
 ### 3.3 MCP servers — what's worth adding and what isn't
 
@@ -258,12 +258,12 @@ Orchestrator (main Opus session)
 import anthropic, base64, sys, pathlib
 img = base64.standard_b64encode(pathlib.Path(sys.argv[1]).read_bytes()).decode()
 msg = anthropic.Anthropic().messages.create(
-    model="claude-opus-4-7", max_tokens=1024,
+    model="claude-opus-5-6", max_tokens=4096,
     messages=[{"role":"user","content":[
         {"type":"image","source":{"type":"base64","media_type":"image/png","data":img}},
         {"type":"text","text": open(sys.argv[2]).read()}
     ]}])
-print(msg.content[0].text)
+print(next(b.text for b in msg.content if b.type == "text"))  # may start with a thinking block
 ```
 Invoke from Claude Code via Bash: `python scripts/vision_review.py build/fig.png prompts/critic.txt`. This always works — even when `Read` breaks.
 

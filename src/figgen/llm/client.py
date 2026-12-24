@@ -5,8 +5,7 @@ Two design goals:
 1. The pipeline must still build a figure when no API key is set or the
    ``anthropic`` package is missing. Callers handle :class:`LLMUnavailable`.
 2. Model IDs live in one place, routed by role (``opus`` for orchestrator,
-   ``sonnet`` for workers) so upgrading to Opus 4.8 / Sonnet 4.7 is a
-   single-line edit.
+   ``sonnet`` for workers) so a model upgrade is a single-line edit.
 """
 
 from __future__ import annotations
@@ -20,12 +19,12 @@ class LLMUnavailable(RuntimeError):
     """Raised when the Anthropic client cannot be constructed."""
 
 
-# Model IDs as of 2026-04 (see env-section of Claude Code).
+# Model IDs as of 2026-12 (platform.claude.com/docs, models overview).
 # Override with env var ``FIGGEN_CLAUDE_<ROLE>`` if you need to pin.
 _DEFAULT_MODELS: dict[str, str] = {
-    "opus": "claude-opus-4-7",
-    "sonnet": "claude-sonnet-4-6",
-    "haiku": "claude-haiku-4-5-20251001",
+    "opus": "claude-opus-5-6",
+    "sonnet": "claude-sonnet-5-6",
+    "haiku": "claude-haiku-5-5",
 }
 
 
@@ -93,7 +92,11 @@ class ClaudeClient:
         )
         # Text-only response for now; tool use is not needed in the figure loop.
         parts = [b.text for b in msg.content if getattr(b, "type", "") == "text"]
-        return "\n".join(parts).strip()
+        text = "\n".join(parts).strip()
+        if not text:
+            # Thinking counts toward max_tokens and can use up a short limit.
+            raise RuntimeError(f"{self.model} sent no text (stop_reason: {msg.stop_reason})")
+        return text
 
 
 __all__ = ["ClaudeClient", "LLMUnavailable", "model_for"]
