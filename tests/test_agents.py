@@ -76,6 +76,11 @@ def test_detect_suspicious_literals_flags_large_floats():
     assert len(hits) >= 2
 
 
+def test_detect_suspicious_literals_ignores_hex_colors_and_comments():
+    script = 'INK = "#004488"\nband = 5.0  # covers 95.0 % of the tests\n'
+    assert detect_suspicious_literals(script, threshold=20.0) == []
+
+
 def test_critic_rubric_only_runs_without_llm(monkeypatch):
     """Critic must not raise in rubric-only mode."""
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")

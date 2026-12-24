@@ -130,13 +130,16 @@ _FLOAT_RE = re.compile(r"(?<![\w.])(-?\d+\.\d+|\d{3,})")
 #   - axis ticks / limits:       set_xticks([0, 10, 20, …]), set_xlim(0, 500)
 #   - numpy arange / linspace:   np.linspace(0, 100, 250)
 _STYLE_LINE_HINTS = (
-    "color", "#", "dpi", "fontsize", "figsize", "linewidth",
+    "color", "dpi", "fontsize", "figsize", "linewidth",
     "markersize", "rcparam", "set_xtick", "set_ytick",
     "set_xlim", "set_ylim", "linspace", "arange", "range(",
     "savefig.", "zorder",
     "* 100", "/ 100", "*100", "/100",     # percent conversion
     "* 1000", "/ 1000", "*1000", "/1000",  # unit conversion
 )
+_HEX_COLOR_RE = re.compile(r"""(['"])#[0-9a-fA-F]{3,8}\1""")
+# Code in front of a trailing comment; a "#" inside a string is not a comment.
+_CODE_RE = re.compile(r"""(?:[^'"#]|'[^']*'|"[^"]*")*(?=#)""")
 
 
 def detect_suspicious_literals(script_text: str, threshold: float = 20.0) -> list[str]:
@@ -152,12 +155,15 @@ def detect_suspicious_literals(script_text: str, threshold: float = 20.0) -> lis
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
+        # A comment neither excuses a literal nor contains one.
+        m_code = _CODE_RE.match(stripped)
+        code = m_code.group(0) if m_code else stripped
         # Skip styling / rcParam / layout / iterator helpers — these legitimately
         # carry integer literals that aren't data.
-        low = stripped.lower()
-        if any(h in low for h in _STYLE_LINE_HINTS):
+        low = code.lower()
+        if _HEX_COLOR_RE.search(code) or any(h in low for h in _STYLE_LINE_HINTS):
             continue
-        for m in _FLOAT_RE.finditer(stripped):
+        for m in _FLOAT_RE.finditer(code):
             try:
                 v = float(m.group(0))
             except ValueError:
