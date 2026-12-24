@@ -93,6 +93,24 @@ def test_legibility_fails_on_isoluminant_pair(tmp_path):
     assert "FAIL" in report.message
 
 
+def test_legibility_default_gate_catches_two_close_fills(tmp_path):
+    """ΔL 13.7 is above the threshold of the test before, below the default of 17."""
+    png = tmp_path / "close.png"
+    _make_png(png, [(100, 100, 100), (135, 135, 135)])
+    report = legibility_check(png)
+    assert not report.ok
+    assert report.min_delta_l == pytest.approx(13.7, abs=0.1)
+
+
+def test_legibility_catches_a_pair_that_only_collapses_for_color_blind_readers(tmp_path):
+    png = tmp_path / "red_green.png"
+    _make_png(png, [(230, 0, 0), (110, 110, 0)])
+    report = legibility_check(png)
+    assert report.min_delta_l >= 17
+    assert min(report.min_delta_l_deutan, report.min_delta_l_protan) < 17
+    assert not report.ok
+
+
 def test_legibility_gracefully_handles_missing_file(tmp_path):
     report = legibility_check(tmp_path / "does_not_exist.png")
     assert report.ok
