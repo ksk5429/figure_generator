@@ -18,6 +18,16 @@ Every figure is:
 
 ---
 
+## Status
+
+| | |
+|---|---|
+| Stage | Working engine with 37 figures for the papers J2, J3 and J5 and one demo figure; the last ones were added on 20 Apr 2026 |
+| Works today | 32 of the 38 figures rebuild from their scripts; 31 are pixel-identical to the committed PNG (`example_scour` still has the old 600 DPI). 43 tests pass, 1 is skipped |
+| Not yet | The six TikZ and Mermaid figures were not rebuilt: they need LaTeX or Node. The calls to Claude were tested with a stand-in only. The tests compare no images, because the reference images are out of date |
+| Published | The [gallery site](https://ksk5429.github.io/figure_generator/) is from 19 Apr 2026 and shows 4 of the 38 figures |
+| Last checked | 25 Dec 2026, by an AI agent (tests, rebuild and gallery build on Windows, Python 3.12, matplotlib 3.10.9); no person has checked this |
+
 ## Quick start
 
 ```bash
@@ -34,7 +44,10 @@ make pipeline-ci FIG=my-first-figure   # offline, deterministic
 make pipeline    FIG=my-first-figure   # online, with Claude Vision
 ```
 
-Requires Python ≥ 3.10 and pip only. Optional: a minimal TinyTeX
+Install it from this folder, never with `pip install figgen`: the package of
+that name on PyPI is a different project by another author.
+
+Requires Python ≥ 3.10 (CI uses 3.12) and pip only. Optional: a minimal TinyTeX
 (for TikZ figures), Poppler for pdffonts/pdftocairo, Node/npx for
 Mermaid figures.
 
@@ -42,7 +55,7 @@ Mermaid figures.
 
 The **six-agent pipeline** runs in sequence on every figure. Approval
 at `rubric` mode is **25 / 30** minimum; at `hybrid` mode (vision AI
-enabled) it is **27 / 30**.
+enabled) it is **28 / 30**.
 
 | # | Agent | What it checks |
 |---|---|---|
@@ -64,7 +77,7 @@ Tier-1+2+3 reader-first baselines are baked into the default style:
 | `lines.linewidth` (data) | **1.8 pt** |
 | `lines.markersize` | **7 pt** |
 | `savefig.dpi` | **650** |
-| B&W ΔL hard gate | **17** (soft-warn 22) |
+| B&W ΔL hard gate | **17** (soft-warn 22); compares two colors only if each covers at least a third of the ink |
 | Text-bbox overlap threshold | **20 %** of smaller bbox area |
 
 See [docs/pipeline.md](docs/pipeline.md) for the full architecture,
@@ -110,7 +123,7 @@ figure_generator/
 │   ├── utils.py                # save_figure, load_style, place_labels,
 │   │                           # _dump_text_placement, freeze short-circuit
 │   ├── io.py / metadata.py / witness.py
-│   ├── domain/                 # 23 plotters (backbone, bearing_capacity,
+│   ├── domain/                 # 34 plotters (backbone, bearing_capacity,
 │   │                           # cpt_results, cross_foundation,
 │   │                           # hydrostatic_profile, indicator_hierarchy,
 │   │                           # literature_comparison, mesh_convergence,
@@ -121,6 +134,7 @@ figure_generator/
 │                               # claim_witness / critic / journal_compliance /
 │                               # orchestrator / legibility
 ├── scripts/
+│   ├── build_figures.py        # `make figures`
 │   ├── refine.py               # markup-on-PNG → structured diff
 │   ├── watch.py                # live-reload rebuild
 │   ├── freeze.py / thaw.py     # FigureFirst-style SVG overlay preservation
@@ -135,7 +149,7 @@ figure_generator/
 │       └── claims/<claim_id>.yml
 ├── figures/<id>/               # One folder per figure (PNG/SVG/PDF + config +
 │                               # CAPTION + spec + build/)
-├── figures/_review/            # Flat bundle of PNG+SVG for every built figure
+├── figures/_review/            # Flat bundle of PNG+SVG for the J2 and J3 figures
 ├── figures/_compare/           # Side-by-side SUBMITTED__ vs OURS__ PNG pairs
 ├── docs/
 │   ├── pipeline.md             # 6-agent architecture
@@ -143,7 +157,7 @@ figure_generator/
 │   ├── journals.md             # per-journal guidance
 │   └── HUMAN-LOOP.md           # watch / refine / freeze workflows
 ├── gallery/                    # MkDocs Material site (auto-generated)
-└── tests/                      # pytest + pytest-mpl visual regression
+└── tests/                      # pytest (image comparison is off, see test_figures.py)
 ```
 
 ## Journals
@@ -185,22 +199,29 @@ automatically by `make publish`.
 
 ## Current paper coverage
 
-Built + approved under the min=25/30 rubric:
+Built + approved under the min=25/30 rubric in the
+[sweep of 20 Apr 2026](docs/PILOT-P1-P5-P6-REPORT.md):
 
-- **J2 (OptumGX + OpenSees)** — 13 figures. 6 match submitted Ocean
+- **J2 (OptumGX + OpenSees)** — 14 figures. 6 match submitted Ocean
   Engineering manuscript figures 1:1 (workflow, backbone, VH, validation,
-  SHM, fragility); 6 data-panel extras; 1 TikZ schematic
-  (`j2-geometry`).
-- **J3 (Centrifuge testing year 2)** — 16 figures. 11 match submitted
+  SHM, fragility); 6 data-panel extras; 2 TikZ schematics
+  (`j2-geometry`, `j2-model-comp`).
+- **J3 (Centrifuge testing year 2)** — 20 figures. 11 match submitted
   figures 1:1 (plan-view, grain-size, stress-scour, backfill-recovery,
   compare-evolution, effect-saturation, mode-transition, hydrostatic-profile,
-  literature-comparison, cross-foundation, bearing-capacity); 2 TikZ
+  literature-comparison, cross-foundation, bearing-capacity); 3 TikZ
   schematics (`j3-scour-setup`, `j3-bending-vs-tilting`,
-  `j3-bearing-capacity-schematic`); 3 analysis-only extras
-  (indicator-hierarchy, powerlaw-exponent, saturation-factor, strain-fixity).
+  `j3-bearing-capacity-schematic`); 4 analysis-only extras
+  (indicator-hierarchy, powerlaw-exponent, saturation-factor, strain-fixity);
+  2 more (`j3-cpt-results`, `j3-effect-saturation-verified`).
 
-See [papers/J2/](papers/J2/) and [papers/J3/](papers/J3/) for the
-per-paper methodology claim ledgers.
+Added after that sweep:
+
+- **J5** — 3 figures (`j5-capacity-cdf`, `j5-capacity-degradation`,
+  `j5-lhs-scatter`).
+
+See [papers/J2/](papers/J2/), [papers/J3/](papers/J3/) and
+[papers/J5/](papers/J5/) for the per-paper methodology claim ledgers.
 
 ## Publishing to research-notes
 
@@ -220,16 +241,22 @@ make gallery    # generate docs pages + build static site into gallery/site/
 make serve      # live preview on http://localhost:8000
 ```
 
-`gallery/build_gallery.py` scans `figures/*/`, copies each figure's
-PNG / SVG / PDF into `gallery/docs/figures/<id>/`, and emits per-figure
-Material-for-MkDocs pages with tabs (PNG / SVG / PDF / Metadata).
+`gallery/build_gallery.py` takes every folder in `figures/` that has a
+`config.yaml`, copies the figure's PNG / SVG / PDF into
+`gallery/docs/figures/<id>/`, and emits per-figure Material-for-MkDocs pages
+with tabs (PNG / SVG / PDF / Metadata).
 
 ## CI
 
-`.github/workflows/build-figures.yml` builds every figure on push, runs
-`pytest-mpl` regression, builds the MkDocs gallery, and deploys
-`gallery/site/` to GitHub Pages on `main`. Enable Pages in the
-repository settings (**Settings → Pages → Source: GitHub Actions**).
+`.github/workflows/build-figures.yml` runs on every push to `main` and on
+every pull request. It builds the gallery from the committed figures, builds
+the matplotlib figures from their scripts, and runs the tests. It does not
+rebuild the TikZ and Mermaid figures, compares no images, and publishes
+nothing.
+
+To publish the gallery on GitHub Pages, run the workflow by hand on `main`
+(**Actions → build-figures → Run workflow**). This puts every committed figure
+online, also the ones that are not on the site yet.
 
 ## Philosophy
 

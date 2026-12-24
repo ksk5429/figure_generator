@@ -5,8 +5,13 @@ figure:
 
     pytest --mpl-generate-path=tests/baseline_images tests/test_figures.py
 
-After inspection, commit the baseline PNGs. CI runs `pytest --mpl` which
-compares generated figures against the committed baselines.
+After inspection, commit the baseline PNGs. `pytest --mpl` compares the
+generated figures against them.
+
+`make test` and CI draw the figures without that comparison: the committed
+baselines date from before the style went from 600 to 650 dpi, so
+`pytest --mpl` stops at the image size. New baselines need a person to look at
+them first.
 """
 
 from __future__ import annotations

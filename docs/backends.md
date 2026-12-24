@@ -26,7 +26,7 @@ let `figgen.backends.choose_backend` infer from the source file extension).
 - Source: `figures/<id>/<id>.tex` — must be a `standalone` document
 - Compile: **tectonic** (self-contained Rust, auto-downloads packages);
   fallback to `latexmk -lualatex -interaction=nonstopmode -halt-on-error`
-- Rasterize: `pdftocairo` > `pdftoppm` > ImageMagick, 600 dpi
+- Rasterize: `pdftocairo` > `pdftoppm` > ImageMagick, 650 dpi
 - Required preamble:
   ```
   \documentclass[tikz,border=2pt]{standalone}
@@ -39,7 +39,7 @@ let `figgen.backends.choose_backend` infer from the source file extension).
 
 - Source: `figures/<id>/<id>.mmd`
 - Compile: `mmdc` (mermaid-cli, requires Node) → SVG
-- Rasterize: `rsvg-convert` (libcairo) → PDF + PNG at 600 dpi
+- Rasterize: `rsvg-convert` (libcairo) → PDF + PNG at 650 dpi
 - Theme pinned by the backend's `mermaid.config.json` (Helvetica 10 pt,
   monochrome, 0.8 pt strokes)
 - Refuses quantitative geometry — reroute to TikZ or SVG instead

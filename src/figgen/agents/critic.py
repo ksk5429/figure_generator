@@ -7,11 +7,11 @@ compiled outputs, or the spec lifts the score. Axes can reach 2/3
 automatically on clean evidence, but 3/3 is reserved for vision review
 (hybrid mode) that can assess perceptual quality directly.
 
-Thresholds (both raised for production-grade output):
-  - rubric  mode: total >= 22/30    (was 18/30)
-  - hybrid  mode: total >= 27/30    (was 26/30)
-  - B&W ΔL soft-warn:  18           (was 20)  — tracks legibility.py
-  - B&W ΔL hard-fail:  legibility.py default (18; was 15)
+Thresholds:
+  - rubric  mode: total >= 25/30
+  - hybrid  mode: total >= 28/30
+  - B&W ΔL soft-warn:  22
+  - B&W ΔL hard-fail:  legibility.py default (17)
 
 New deterministic checks added on top of the PaperVizAgent axes:
   - (b) aspect-ratio sanity (too-squat / too-tall)
