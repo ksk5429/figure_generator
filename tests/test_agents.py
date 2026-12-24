@@ -39,6 +39,19 @@ def test_planner_no_llm_writes_spec(tmp_path, monkeypatch):
     assert spec.journal
 
 
+@pytest.mark.parametrize("stored", [
+    "demo.tex",
+    r"C:\Users\someone\figures\demo\demo.tex",
+    "/home/someone/figures/demo/demo.tex",
+])
+def test_spec_finds_its_source_on_any_computer(tmp_path, stored):
+    path = tmp_path / "spec.md"
+    path.write_text(f"figure_id: demo\nbackend: tikz\nsource: {stored}\n", encoding="utf-8")
+    spec = FigureSpec.from_yaml(path)
+    assert spec.source == tmp_path / "demo.tex"
+    assert "source: demo.tex\n" in spec.to_yaml()
+
+
 def test_geotech_scour_rules_flag_missing_s_d():
     spec = FigureSpec(
         figure_id="synthetic-scour",

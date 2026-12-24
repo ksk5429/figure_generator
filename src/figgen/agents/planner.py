@@ -12,7 +12,7 @@ the source file extension. This keeps the pipeline functional without a key.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 import yaml
@@ -44,10 +44,9 @@ class FigureSpec:
     success_criteria: list[str] = field(default_factory=list)
 
     def to_yaml(self) -> str:
-        return yaml.safe_dump(
-            {k: (str(v) if isinstance(v, Path) else v) for k, v in self.__dict__.items()},
-            sort_keys=False,
-        )
+        # The source sits in the figure folder. Its full path fits one computer only.
+        source = self.source.name if self.source else None
+        return yaml.safe_dump({**self.__dict__, "source": source}, sort_keys=False)
 
     def write(self, path: Path) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +57,8 @@ class FigureSpec:
     def from_yaml(cls, path: Path) -> "FigureSpec":
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
         if raw.get("source"):
-            raw["source"] = Path(raw["source"])
+            # Older files hold the full (Windows) path on the computer that wrote them.
+            raw["source"] = Path(path).parent / PureWindowsPath(raw["source"]).name
         return cls(**raw)
 
 
