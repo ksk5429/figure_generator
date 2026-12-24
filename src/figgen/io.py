@@ -11,7 +11,7 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from . import CONFIGS_DIR, REPO_ROOT
+from . import CONFIGS_DIR, FIGURES_DIR, REPO_ROOT
 
 
 def _resolve(path: str | Path) -> Path:
@@ -73,6 +73,18 @@ def load_config(path: str | Path) -> dict[str, Any]:
     p = _resolve(path)
     with p.open("r", encoding="utf-8") as fh:
         return dict(yaml.safe_load(fh) or {})
+
+
+def figure_dirs(paper: str | None = None) -> list[Path]:
+    """Return the figure folders, i.e. every ``figures/<id>/`` with a ``config.yaml``.
+
+    ``figures/_compare`` and ``figures/_review`` hold copies of images and have
+    no config. ``paper`` keeps only the figures tagged ``paper: <code>``.
+    """
+    folders = sorted(cfg.parent for cfg in FIGURES_DIR.glob("*/config.yaml"))
+    if paper is None:
+        return folders
+    return [d for d in folders if load_config(d / "config.yaml").get("paper") == paper]
 
 
 # --- Tier-2 (per-paper, claim-aligned) assets -----------------------------
