@@ -5,12 +5,17 @@ series with color alone dies in monochrome — the critic's axis (d) score
 should reflect that deterministically. This module does two cheap tests
 against the rendered PNG:
 
-  1. Extract the N most-common non-background colors via Pillow's adaptive
-     palette quantizer. For each pair, compute CIE L* luminance distance.
-     Fail when min pairwise ΔL < ``min_delta_l`` (default 15).
-  2. Same extraction, then simulate Deuteranope vision (red-green CVD,
-     ~5% of men) via a simple confusion-matrix transform. Re-run the ΔL
-     check on the simulated colors.
+  1. Measure the smallest luminance gap between its colors and fail when it
+     is below ``min_delta_l`` (default 17). Two sources are used: the colors
+     that each cover a large part of the inked area, compared one by one,
+     and the palette of Pillow's adaptive quantizer, after similar shades
+     have been merged (see ``_cluster_luma``).
+  2. Same colors, seen with Deuteranope and Protanope vision (red-green CVD,
+     ~5% of men) via a simple confusion-matrix transform.
+
+Limit: two close colors are reported only if each covers at least
+``_DOMINANT_SHARE`` of the inked area. Otherwise they count as shades of one
+ink, so a line chart or a chart with three or more close colors can pass.
 
 Only Pillow + NumPy. No ``colorspacious`` dependency so this still works
 in CI. The simulation is a first-order approximation; a follow-up can
@@ -107,6 +112,27 @@ def _extract_palette(png_path: Path, n_colors: int = 8,
         return np.array(keep, dtype=np.uint8)
 
 
+# Part of the inked area from which one exact color counts as an ink of its own.
+# At a quarter, the gate would also compare grid lines with a pale bar.
+_DOMINANT_SHARE = 1 / 3
+
+
+def _dominant_inks(png_path: Path, background_whiteness: int = 235) -> np.ndarray:
+    """Return the exact colors that each cover at least a third of the inked area.
+
+    Such a color is a fill or a line somebody chose, not an antialiasing shade,
+    so a small luminance gap between two of them is real.
+    """
+    from PIL import Image
+
+    with Image.open(png_path) as im:
+        counts = im.convert("RGB").getcolors(maxcolors=1 << 24)
+    ink = [(n, c) for n, c in counts if min(c) < background_whiteness]
+    total = sum(n for n, _ in ink)
+    dominant = [c for n, c in ink if n >= _DOMINANT_SHARE * total]
+    return np.array(dominant, dtype=np.uint8).reshape(-1, 3)
+
+
 def _cluster_luma(luma: np.ndarray, merge_delta: float = 18.0) -> np.ndarray:
     """Collapse luminance values closer than ``merge_delta`` into one cluster.
 
@@ -116,11 +142,13 @@ def _cluster_luma(luma: np.ndarray, merge_delta: float = 18.0) -> np.ndarray:
     single-digit values every time, firing on figures that a human reader
     cannot tell apart from a legible one.
 
-    The default 12 ΔL floor corresponds to the empirical "same visual ink"
+    The default 18 ΔL floor corresponds to the empirical "same visual ink"
     threshold on typical matplotlib figures: near-black axis lines, bar
     edges, text, and dark-color data bars all fall inside one cluster.
-    Real distinct-but-close data pairs (which a reader would actually
-    mistake for each other) sit well above 12 ΔL on any competent palette.
+
+    The gaps that remain are never below ``merge_delta``. With a gate below
+    it (17), this check alone cannot fail; ``_dominant_inks`` has to find two
+    colors that are too close.
     """
     if luma.size == 0:
         return luma
@@ -139,9 +167,12 @@ def _pairwise_min_delta(luma: np.ndarray) -> float:
     clusters = _cluster_luma(luma)
     if clusters.size < 2:
         return 100.0  # trivially "legible" — effectively one color
-    diffs = np.abs(clusters[:, None] - clusters[None, :])
-    np.fill_diagonal(diffs, np.inf)
-    return float(diffs.min())
+    return _min_gap(clusters)
+
+
+def _min_gap(luma: np.ndarray) -> float:
+    """Smallest distance between two of the values; 100 if there are fewer than two."""
+    return float(np.diff(np.sort(luma)).min()) if luma.size > 1 else 100.0
 
 
 def legibility_check(
@@ -157,6 +188,7 @@ def legibility_check(
 
     try:
         palette = _extract_palette(path, n_colors=n_colors)
+        inks = _dominant_inks(path)
     except Exception as exc:  # noqa: BLE001 — be forgiving on CI
         return LegibilityReport(ok=True, message=f"skip: palette extraction failed: {exc}")
 
@@ -166,14 +198,14 @@ def legibility_check(
             message="skip: only one dominant color (single-series figure).",
         )
 
-    luma = _rgb_to_luma(palette)
-    dl = _pairwise_min_delta(luma)
+    def worst_gap(matrix: np.ndarray) -> float:
+        merged = _rgb_to_luma(_simulate_cvd(palette, matrix))
+        exact = _rgb_to_luma(_simulate_cvd(inks, matrix))
+        return min(_pairwise_min_delta(merged), _min_gap(exact))
 
-    deutan = _simulate_cvd(palette, _DEUTAN_MATRIX)
-    dl_d = _pairwise_min_delta(_rgb_to_luma(deutan))
-
-    protan = _simulate_cvd(palette, _PROTAN_MATRIX)
-    dl_p = _pairwise_min_delta(_rgb_to_luma(protan))
+    dl = worst_gap(np.eye(3))
+    dl_d = worst_gap(_DEUTAN_MATRIX)
+    dl_p = worst_gap(_PROTAN_MATRIX)
 
     worst = min(dl, dl_d, dl_p)
     ok = worst >= min_delta_l
