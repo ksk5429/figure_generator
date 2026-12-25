@@ -713,6 +713,8 @@ class CriticAgent:
                     for it in parsed.get("issues") or []:
                         issues.append(it)
                     mode = "hybrid"
+                else:
+                    no_vision = "  no vision review, scored by the rubric alone: its reply could not be read"
             except LLMUnavailable as exc:
                 no_vision = f"  no vision review, scored by the rubric alone: {exc}"
             except Exception as exc:  # noqa: BLE001

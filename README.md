@@ -58,7 +58,7 @@ Without `make`, for example on Windows, run the scripts directly:
 
 | `make` command | the same without `make` |
 |---|---|
-| `make figure FIG=x` | `python figures/x/x.py` |
+| `make figure FIG=x` | `python figures/x/x.py`; for a TikZ or Mermaid figure `python scripts/run_pipeline.py --figure x --stage compile` |
 | `make figures` | `python scripts/build_figures.py` |
 | `make pipeline-ci FIG=x` | `python scripts/run_pipeline.py --figure x --ci` |
 | `make pipeline FIG=x` | `python scripts/run_pipeline.py --figure x` |

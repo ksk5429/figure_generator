@@ -116,6 +116,13 @@ def test_critic_says_when_the_vision_review_is_missing(monkeypatch):
     assert "no vision review" not in CriticAgent(use_vision=False).run(spec).message
 
 
+@pytest.mark.parametrize("reply", ['{"scores": {"a": 3, "b": 3', "The figure looks fine."])
+def test_critic_says_when_the_reply_of_the_vision_review_cannot_be_read(monkeypatch, reply):
+    monkeypatch.setattr("figgen.agents.critic.vision_review", lambda *args: reply)
+    spec = FigureSpec(figure_id=FIG_ID, required_columns=["r_m", "z_m", "test_id"])
+    assert "no vision review" in CriticAgent(use_vision=True).run(spec).message
+
+
 def test_compliance_size_check_flags_oversized_file(tmp_path, monkeypatch):
     """A 12 MB PDF should trip the 10 MB Elsevier cap."""
     from figgen import FIGURES_DIR
