@@ -47,6 +47,22 @@ traceable to the code commit and dataset that produced it.
 
     [`configs/journals/geotechnique.yaml`](https://github.com/ksk5429/figure_generator/blob/main/configs/journals/geotechnique.yaml)
 
+- :material-layers-triple:{ .lg } __Acta Geotechnica__
+
+    ---
+
+    Springer Nature. Single 84 mm, double 174 mm. Sans-serif.
+
+    [`configs/journals/acta_geotechnica.yaml`](https://github.com/ksk5429/figure_generator/blob/main/configs/journals/acta_geotechnica.yaml)
+
+- :material-leaf-maple:{ .lg } __Canadian Geotechnical Journal__
+
+    ---
+
+    Canadian Science Publishing. Single 88.4 mm, double 182 mm. Sans-serif.
+
+    [`configs/journals/canadian_geo.yaml`](https://github.com/ksk5429/figure_generator/blob/main/configs/journals/canadian_geo.yaml)
+
 - :material-anchor:{ .lg } __ISFOG proceedings__
 
     ---

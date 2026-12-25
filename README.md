@@ -252,6 +252,10 @@ make serve      # live preview on http://localhost:8000
 `gallery/docs/figures/<id>/`, and emits per-figure Material-for-MkDocs pages
 with tabs (PNG / SVG / PDF / Metadata).
 
+Material for MkDocs gets security fixes until 5 May 2027. Its makers name
+[Zensical](https://zensical.org/docs/compatibility/mkdocs/migration/) as the
+successor; this site has not been moved yet.
+
 ## CI
 
 `.github/workflows/build-figures.yml` runs on every push to `main` and on
