@@ -108,6 +108,14 @@ def test_critic_rubric_only_runs_without_llm(monkeypatch):
     assert sum(res.payload["scores"].values()) == res.payload["total"]
 
 
+def test_critic_says_when_the_vision_review_is_missing(monkeypatch):
+    """Without a key the online run falls back to the rubric, with its lower pass mark."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    spec = FigureSpec(figure_id=FIG_ID, required_columns=["r_m", "z_m", "test_id"])
+    assert "no vision review" in CriticAgent(use_vision=True).run(spec).message
+    assert "no vision review" not in CriticAgent(use_vision=False).run(spec).message
+
+
 def test_compliance_size_check_flags_oversized_file(tmp_path, monkeypatch):
     """A 12 MB PDF should trip the 10 MB Elsevier cap."""
     from figgen import FIGURES_DIR

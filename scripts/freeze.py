@@ -21,7 +21,7 @@ data-backed baseline; freezing preserves your manual layout on top.
 
 When a figure is frozen:
   - matplotlib-backend: scripts/run_figure wrappers SKIP the python rebuild;
-    frozen SVG is re-rasterised to PNG + re-converted to PDF via Poppler.
+    PNG and PDF are drawn from the frozen SVG with Inkscape (or CairoSVG).
   - TikZ-backend: .tex is treated as the frozen source (same as always —
     TikZ figures are already written by hand).
 

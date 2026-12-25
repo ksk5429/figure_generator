@@ -696,6 +696,7 @@ class CriticAgent:
         folder = FIGURES_DIR / spec.figure_id
         scores, issues = _rubric_checks(spec, folder)
         mode = "rubric"
+        no_vision = ""
 
         png = _find_primary_png(folder, spec.figure_id)
         if self.use_vision and png is not None:
@@ -712,8 +713,8 @@ class CriticAgent:
                     for it in parsed.get("issues") or []:
                         issues.append(it)
                     mode = "hybrid"
-            except LLMUnavailable:
-                pass
+            except LLMUnavailable as exc:
+                no_vision = f"  no vision review, scored by the rubric alone: {exc}"
             except Exception as exc:  # noqa: BLE001
                 issues.append({"severity": "low", "axis": "j",
                                "where": "vision_review",
@@ -741,6 +742,8 @@ class CriticAgent:
         report = CriticReport(total_score=total, scores=scores,
                               issues=issues, verdict=verdict, mode=mode)
         lines = [f"score = {total}/30  ({mode} mode, min={min_total})"]
+        if no_vision:
+            lines.append(no_vision)
         for ax, sc in scores.items():
             lines.append(f"  ({ax}) {sc}")
         if issues:

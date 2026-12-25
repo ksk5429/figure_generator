@@ -115,8 +115,12 @@ make freeze FIG=j3-mode-transition
 ```
 
 From that moment on, every `make figure FIG=j3-mode-transition` call
-restores the frozen SVG and regenerates PNG/PDF from it (via cairosvg).
+restores the frozen SVG and draws PNG and PDF from it with Inkscape, or
+with CairoSVG if Inkscape is not installed. Without either the build stops.
 Your Inkscape work is preserved.
+
+The picture is what Inkscape shows. Single letters in math (`$d$`) can have
+another font there, because the SVG names a TeX font such as `cmmi10`.
 
 When you want to regenerate from code (e.g., after changing the Tier-2
 data):
@@ -152,7 +156,7 @@ Files involved:
 ## Choosing the right workflow
 
 - **"The y-axis tick spacing should be 0.2 not 0.1."** → `make watch`,
-  edit the domain helper, save. Sub-second feedback.
+  edit the domain helper, save. Feedback in a few seconds.
 - **"The legend is in a weird place and I'm not sure where it should
   go — just look at the picture."** → `/refine-markup`. Circle the
   legend, write "move to lower right with frame".

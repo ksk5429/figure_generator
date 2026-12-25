@@ -23,7 +23,7 @@ Every figure is:
 | | |
 |---|---|
 | Stage | Working engine with 37 figures for the papers J2, J3 and J5 and one demo figure; the last ones were added on 20 Apr 2026. This is version 1; newer papers use a second version that is not public yet |
-| Works today | 32 of the 38 figures rebuild from their scripts; 31 are pixel-identical to the committed PNG (`example_scour` still has the old 600 DPI). 46 tests pass, 1 is skipped |
+| Works today | 32 of the 38 figures rebuild from their scripts; 31 are pixel-identical to the committed PNG (`example_scour` still has the old 600 DPI). 49 tests pass, 1 is skipped (2 without Inkscape) |
 | Not yet | The six TikZ and Mermaid figures were not rebuilt: they need LaTeX or Node. The calls to Claude were tested with a stand-in only. The tests compare no images, because the reference images are out of date. `pyproject.toml` names the MIT licence, but a LICENSE file is missing |
 | Published | The [gallery site](https://ksk5429.github.io/figure_generator/) is from 19 Apr 2026 and shows 4 of the 38 figures |
 | Last checked | 25 Dec 2026, by an AI agent (tests, rebuild and gallery build on Windows, Python 3.12, matplotlib 3.10.9); no person has checked this |
@@ -41,15 +41,32 @@ make figure FIG=my-first-figure
 # Run the full 6-agent pipeline (plan → geotech → compile → claim →
 # critic → compliance) on an existing figure
 make pipeline-ci FIG=my-first-figure   # offline, deterministic
-make pipeline    FIG=my-first-figure   # online, with Claude Vision
+make pipeline    FIG=my-first-figure   # online, with Claude Vision: see below
 ```
+
+The online run needs `pip install -e .[agents]` and an `ANTHROPIC_API_KEY`.
+Without them the figure is scored by the rubric alone, and the report says so.
 
 Install it from this folder, never with `pip install figgen`: the package of
 that name on PyPI is a different project by another author.
 
-Requires Python ≥ 3.10 (CI uses 3.12) and pip only. Optional: a minimal TinyTeX
-(for TikZ figures), Poppler for pdffonts/pdftocairo, Node/npx for
-Mermaid figures.
+Requires Python ≥ 3.10 (CI uses 3.12). The `make` commands need GNU make and a
+Unix shell. Optional: a minimal TinyTeX (for TikZ figures), Poppler for
+pdffonts/pdftocairo, Node/npx for Mermaid figures, Inkscape for frozen figures.
+
+Without `make`, for example on Windows, run the scripts directly:
+
+| `make` command | the same without `make` |
+|---|---|
+| `make figure FIG=x` | `python figures/x/x.py` |
+| `make figures` | `python scripts/build_figures.py` |
+| `make pipeline-ci FIG=x` | `python scripts/run_pipeline.py --figure x --ci` |
+| `make pipeline FIG=x` | `python scripts/run_pipeline.py --figure x` |
+| `make watch FIG=x`, also `refine`, `freeze`, `thaw` | `python scripts/watch.py --figure x`, and so on |
+| `make test` | `python -m pytest tests/`; it rebuilds two figures in place, so `git status` shows them |
+
+`make new-figure FIG=x` copies `scripts/_template_figure.py` to `figures/x/x.py` and
+writes `CAPTION.md` and a `config.yaml` with the lines `figure_id: x` and `journal: thesis`.
 
 ## What the pipeline enforces
 
@@ -90,7 +107,7 @@ iterating interactively.
 Three workflows compose. See `docs/HUMAN-LOOP.md`.
 
 ```bash
-# Low-bandwidth: numeric nudges with sub-second feedback
+# Low-bandwidth: numeric nudges with feedback in a few seconds
 make watch FIG=j3-mode-transition
 
 # High-bandwidth: draw markup on the PNG, Claude Vision parses
@@ -236,7 +253,8 @@ make publish-dry PAPER=J3      # preview
 make publish     PAPER=J3      # copy figures into research-notes/docs/papers/J3/figures/
 ```
 
-Research-notes path comes from `FIGGEN_RESEARCH_NOTES` (env var) or
+research-notes is a private repository of mine, so this step is of no use to others.
+Its path comes from `FIGGEN_RESEARCH_NOTES` (env var) or
 `configs/paths.yaml`. Figures without a `paper` tag are ignored by the
 publisher (the gallery is the standalone QA view).
 

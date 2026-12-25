@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
@@ -251,113 +253,55 @@ def _figure_dir(figure_id: str) -> Path:
     return d
 
 
-def _emit_frozen_outputs(out_dir: Path, figure_id: str,
-                        frozen_svg: Path, formats: Sequence[str],
-                        meta: Mapping[str, Any]) -> None:
-    """Restore frozen SVG and regenerate PNG/PDF from it.
+INKSCAPE = Path("C:/Program Files/Inkscape/bin/inkscape.exe")  # its installer does not add it to PATH
 
-    Called from ``save_figure`` when ``.frozen`` marker exists.
-    Conversion cascade (Windows-safe): cairosvg (needs libcairo DLL) →
-    Poppler pdftocairo/pdftoppm (if an intermediate PDF exists) →
-    pymupdf fallback (renders SVG through MuPDF's own SVG parser).
+
+def _inkscape() -> str | None:
+    return shutil.which("inkscape") or (str(INKSCAPE) if INKSCAPE.exists() else None)
+
+
+def _render_svg(src: Path, dst: Path, dpi: int) -> None:
+    """Draw an SVG as PNG or PDF with Inkscape, else with CairoSVG.
+
+    PyMuPDF is no alternative: it leaves out markers, ticks and dashes.
     """
-    import shutil as _shutil
-
-    live_svg = out_dir / f"{figure_id}.svg"
-    _shutil.copyfile(frozen_svg, live_svg)
-
-    dpi = int(mpl.rcParams.get("savefig.dpi", 650))
-    embed_metadata(live_svg, dict(meta))
-
-    # Probe available converters once
-    cairosvg = None
-    try:
-        import cairosvg as _cs  # type: ignore
-        # libcairo DLL-presence probe
-        _cs.svg2png(bytestring=b'<svg xmlns="http://www.w3.org/2000/svg" '
-                                b'width="1" height="1"/>',
-                    output_width=1)
-        cairosvg = _cs
-    except Exception:  # noqa: BLE001 — libcairo missing on Windows
-        cairosvg = None
-    pymupdf = None
-    try:
-        import pymupdf as _pm  # type: ignore
-        pymupdf = _pm
-    except ImportError:
+    kind = dst.suffix[1:]
+    before = dst.stat().st_mtime_ns if dst.exists() else None
+    inkscape = _inkscape()
+    if inkscape:
+        cmd = [inkscape, str(src), f"--export-type={kind}", f"--export-dpi={dpi}", f"--export-filename={dst}"]
+        said = subprocess.run(cmd, capture_output=True, text=True, timeout=900).stderr
+    else:
         try:
-            import fitz as _pm  # type: ignore
-            pymupdf = _pm
-        except ImportError:
-            pymupdf = None
+            import cairosvg
+        except (ImportError, OSError) as exc:  # OSError: the cairo library is missing
+            raise RuntimeError("a frozen figure needs Inkscape, or CairoSVG with the cairo library, "
+                               "to draw its PNG and PDF from the SVG") from exc
+        getattr(cairosvg, f"svg2{kind}")(url=str(src), write_to=str(dst), dpi=dpi)
+        said = ""
+    if not dst.exists() or dst.stat().st_mtime_ns == before:
+        raise RuntimeError(f"{dst.name} was not drawn from the frozen SVG: {said[-300:]}")
+    if kind == "png":
+        from PIL import Image
+        with Image.open(dst) as im:
+            im.save(dst, dpi=(dpi, dpi))
 
-    def _svg_to_pdf(src: Path, dst: Path) -> bool:
-        if cairosvg is not None:
-            try:
-                cairosvg.svg2pdf(url=str(src), write_to=str(dst))
-                return dst.exists()
-            except Exception:  # noqa: BLE001
-                pass
-        if pymupdf is not None:
-            try:
-                doc = pymupdf.open(str(src))
-                pdf_bytes = doc.convert_to_pdf()
-                doc.close()
-                dst.write_bytes(pdf_bytes)
-                return dst.exists()
-            except Exception:  # noqa: BLE001
-                pass
-        return False
 
-    def _svg_to_png(src: Path, dst: Path) -> bool:
-        if cairosvg is not None:
-            try:
-                cairosvg.svg2png(url=str(src), write_to=str(dst), dpi=dpi)
-                try:
-                    from PIL import Image
-                    with Image.open(dst) as im:
-                        im.save(dst, dpi=(dpi, dpi))
-                except Exception:  # noqa: BLE001
-                    pass
-                return dst.exists()
-            except Exception:  # noqa: BLE001
-                pass
-        if pymupdf is not None:
-            try:
-                doc = pymupdf.open(str(src))
-                page = doc[0]
-                zoom = dpi / 72.0
-                pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom),
-                                       alpha=False)
-                pix.save(str(dst))
-                doc.close()
-                try:
-                    from PIL import Image
-                    with Image.open(dst) as im:
-                        im.save(dst, dpi=(dpi, dpi))
-                except Exception:  # noqa: BLE001
-                    pass
-                return dst.exists()
-            except Exception:  # noqa: BLE001
-                pass
-        return False
+def _emit_frozen_outputs(out_dir: Path, figure_id: str,
+                         frozen_svg: Path, formats: Sequence[str],
+                         meta: Mapping[str, Any]) -> None:
+    """Restore the frozen SVG and draw the other formats from it.
 
+    Called from ``save_figure`` when the ``.frozen`` marker exists.
+    """
+    live_svg = out_dir / f"{figure_id}.svg"
+    shutil.copyfile(frozen_svg, live_svg)
+    embed_metadata(live_svg, dict(meta))
     for ext in formats:
-        ext_lower = ext.lower().lstrip(".")
-        target = out_dir / f"{figure_id}.{ext_lower}"
-        if ext_lower == "svg":
-            continue
-        if ext_lower == "pdf":
-            ok = _svg_to_pdf(live_svg, target)
-        elif ext_lower == "png":
-            ok = _svg_to_png(live_svg, target)
-        else:
-            ok = False
-        if ok and target.exists():
-            try:
-                embed_metadata(target, dict(meta))
-            except Exception:  # noqa: BLE001
-                pass
+        target = out_dir / f"{figure_id}.{ext.lower().lstrip('.')}"
+        if target != live_svg:
+            _render_svg(live_svg, target, int(mpl.rcParams["savefig.dpi"]))
+            embed_metadata(target, dict(meta))
 
 
 def _dump_text_placement(fig: mpl.figure.Figure, out_dir: Path,
